@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>033 PROTECTOR</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 380px;
+        }
+
+        h3 {
+            font-size: 16px;
+            font-weight: bold;
+            letter-spacing: 4px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            font-size: 36px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            margin-bottom: 45px;
+        }
+
+        p {
+            color: #aaa;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        .login {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+
+        .google {
+            background: white;
+            color: black;
+        }
+
+        .discord {
+            background: #5865F2;
+            color: white;
+        }
+
+        .login img {
+            width: 23px;
+            height: 23px;
+            object-fit: contain;
+        }
+
+        .login:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .status {
+            color: #888;
+            font-size: 12px;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <h3>BIENVENIDO A</h3>
+        <h1>033 PROTECTOR</h1>
+
+        <p>VERIFICA TU CUENTA PARA CONTINUAR</p>
+
+        <button class="login google" id="googleBtn"
+                onclick="login('google')">
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+            CONTINUAR CON GOOGLE
+        </button>
+
+        <button class="login discord" id="discordBtn"
+                onclick="login('discord')">
+            <img src="https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/discord.svg"
+                 style="filter: brightness(0) invert(1)" alt="Discord">
+            CONTINUAR CON DISCORD
+        </button>
+
+        <div class="status" id="status">
+            SISTEMA DE VERIFICACIÓN 033
+        </div>
+
+    </div>
+
+    <script>
+        const SUPABASE_URL =
+            "https://pbbaludnrqpqducyttrb.supabase.co";
+
+        const SUPABASE_KEY =
+            "sb_publishable_vgB4LRAKsA6Hlit3ct---g_5K2Xjb4A";
+
+        const supabaseClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+
+        async function login(provider) {
+            const status = document.getElementById("status");
+            const buttons = document.querySelectorAll(".login");
+
+            buttons.forEach(button => button.disabled = true);
+            status.textContent =
+                "CONECTANDO CON " + provider.toUpperCase() + "...";
+
+            try {
+                const { error } =
+                    await supabaseClient.auth.signInWithOAuth({
+                        provider: provider,
+                        options: {
+                            redirectTo: window.location.origin
+                        }
+                    });
+
+                if (error) throw error;
+
+            } catch (error) {
+                console.error(error);
+                status.textContent =
+                    "ERROR: REVISA LA CONFIGURACIÓN DE " +
+                    provider.toUpperCase();
+
+                buttons.forEach(button => button.disabled = false);
+            }
+        }
+    </script>
+</body>
+</html>
