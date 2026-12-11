@@ -24,7 +24,12 @@ button,.file{
 .google{background:white;color:black}
 .discord{background:#5865F2;color:white}
 .white{background:white;color:black}
-.file{display:block;border:1px dashed #777;background:#111;color:white}
+.file{
+ display:flex;align-items:center;justify-content:center;
+ min-height:52px;border:1px dashed #777;background:#111;
+ color:white;overflow:hidden;overflow-wrap:anywhere;
+ padding:15px
+}
 input[type=file]{display:none}
 #generator{display:none}
 #status{color:#aaa;font-size:12px;margin-top:18px;overflow-wrap:anywhere}
@@ -49,7 +54,9 @@ input[type=file]{display:none}
   <h2>033 PROTECTOR GENERATOR</h2>
   <p>SUBE TU ARCHIVO LUA</p>
 
-  <label class="file" for="luaFile">SELECCIONAR ARCHIVO .LUA</label>
+  <label class="file" for="luaFile">
+   <span id="fileName">SELECCIONAR ARCHIVO .LUA</span>
+  </label>
   <input id="luaFile" type="file" accept=".lua,text/plain">
 
   <button class="white" id="uploadBtn" onclick="uploadLua()">
@@ -78,6 +85,16 @@ const supabaseClient=window.supabase.createClient(
 );
 
 const statusBox=document.getElementById("status");
+const fileInput=document.getElementById("luaFile");
+const fileName=document.getElementById("fileName");
+const uploadBtn=document.getElementById("uploadBtn");
+
+fileInput.addEventListener("change",()=>{
+ const file=fileInput.files[0];
+ fileName.textContent=file?file.name:"SELECCIONAR ARCHIVO .LUA";
+ uploadBtn.textContent=file?"GENERAR ENLACE":"SUBIR ARCHIVO";
+ document.getElementById("result").style.display="none";
+});
 
 async function login(provider){
  statusBox.textContent="CONECTANDO...";
@@ -99,8 +116,8 @@ async function showSession(){
 supabaseClient.auth.onAuthStateChange(()=>showSession());
 
 async function uploadLua(){
- const file=document.getElementById("luaFile").files[0];
- const btn=document.getElementById("uploadBtn");
+ const file=fileInput.files[0];
+ const btn=uploadBtn;
  const result=document.getElementById("result");
 
  if(!file){statusBox.textContent="SELECCIONA UN ARCHIVO LUA";return}
