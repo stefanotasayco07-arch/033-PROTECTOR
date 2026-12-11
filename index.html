@@ -6,139 +6,256 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>033 PROTECTOR</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
+
 body{
- background:#000;color:white;min-height:100vh;
- display:flex;align-items:center;justify-content:center;
- font-family:Arial,sans-serif;text-align:center;padding:20px
+ background:#000;
+ color:white;
+ min-height:100vh;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-family:Arial,sans-serif;
+ text-align:center;
+ padding:20px
 }
+
 .container{width:100%;max-width:400px}
+
 h3{font-size:15px;letter-spacing:4px;margin-bottom:12px}
 h1{font-size:34px;font-weight:900;margin-bottom:30px}
+h2{font-size:21px;margin-bottom:15px}
+
 p{color:#aaa;font-size:13px;margin:15px 0}
+
 button,.file{
- width:100%;padding:15px;border:0;border-radius:10px;
- margin:8px 0;font-weight:bold;font-size:14px;cursor:pointer
+ width:100%;
+ padding:15px;
+ border:0;
+ border-radius:10px;
+ margin:8px 0;
+ font-weight:bold;
+ font-size:14px;
+ cursor:pointer
 }
+
+button:disabled{opacity:.5;cursor:not-allowed}
+
 .google{background:white;color:black}
 .discord{background:#5865F2;color:white}
 .white{background:white;color:black}
+
 .file{
- display:flex;align-items:center;justify-content:center;
- min-height:52px;border:1px dashed #777;background:#111;
- color:white;overflow:hidden;overflow-wrap:anywhere;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ min-height:52px;
+ border:1px dashed #777;
+ background:#111;
+ color:white;
+ overflow:hidden;
+ overflow-wrap:anywhere;
  padding:15px
 }
+
 input[type=file]{display:none}
+
 #generator{display:none}
-#status{color:#aaa;font-size:12px;margin-top:18px;overflow-wrap:anywhere}
-#result{display:none;margin-top:20px}
-#url{width:100%;padding:12px;background:#151515;color:white;
- border:1px solid #444;border-radius:8px;margin:10px 0}
+
+#status{
+ color:#aaa;
+ font-size:12px;
+ margin-top:18px;
+ overflow-wrap:anywhere
+}
+
+#result{
+ display:none;
+ margin-top:20px
+}
+
+#url{
+ width:100%;
+ padding:12px;
+ background:#151515;
+ color:white;
+ border:1px solid #444;
+ border-radius:8px;
+ margin:10px 0
+}
+
 .small{font-size:11px;color:#777}
 </style>
 </head>
+
 <body>
+
 <main class="container">
- <h3>BIENVENIDO A</h3>
- <h1>033 PROTECTOR</h1>
 
- <section id="login">
-  <p>VERIFICA TU CUENTA PARA CONTINUAR</p>
-  <button class="google" onclick="login('google')">CONTINUAR CON GOOGLE</button>
-  <button class="discord" onclick="login('discord')">CONTINUAR CON DISCORD</button>
- </section>
+<h3>BIENVENIDO A</h3>
+<h1>033 PROTECTOR</h1>
 
- <section id="generator">
-  <h2>033 PROTECTOR GENERATOR</h2>
-  <p>SUBE TU ARCHIVO LUA</p>
+<section id="login">
+<p>VERIFICA TU CUENTA PARA CONTINUAR</p>
 
-  <label class="file" for="luaFile">
-   <span id="fileName">SELECCIONAR ARCHIVO .LUA</span>
-  </label>
-  <input id="luaFile" type="file" accept=".lua,text/plain">
+<button class="google" onclick="login('google')">
+CONTINUAR CON GOOGLE
+</button>
 
-  <button class="white" id="uploadBtn" onclick="uploadLua()">
-  GENERAR LOADSTRING
-  </button>
+<button class="discord" onclick="login('discord')">
+CONTINUAR CON DISCORD
+</button>
+</section>
 
-  <p>LOADSTRING GENERADO CORRECTAMENTE</p>
+<section id="generator">
+
+<h2>033 PROTECTOR GENERATOR</h2>
+<p>SELECCIONA TU ARCHIVO LUA</p>
+
+<label class="file" for="luaFile">
+<span id="fileName">SELECCIONAR ARCHIVO .LUA</span>
+</label>
+
+<input id="luaFile" type="file" accept=".lua,text/plain">
+
+<button class="white" id="uploadBtn" onclick="uploadLua()">
+GENERAR LOADSTRING
+</button>
+
+<div id="result">
+<p>ENLACE GENERADO CORRECTAMENTE</p>
 <input id="url" readonly>
-<button class="white" onclick="copyUrl()">COPIAR LOADSTRING</button> 
+<button class="white" onclick="copyUrl()">
+COPIAR ENLACE
+</button>
+</div>
 
-  <button class="white" onclick="logout()">CERRAR SESIÓN</button>
-  <p class="small">Los enlaces son públicos. No subas información privada.</p>
- </section>
+<button class="white" onclick="logout()">
+CERRAR SESIÓN
+</button>
 
- <div id="status">SISTEMA DE VERIFICACIÓN 033</div>
+<p class="small">
+Los enlaces son públicos. No subas información privada.
+</p>
+
+</section>
+
+<div id="status">SISTEMA DE VERIFICACIÓN 033</div>
+
 </main>
 
 <script>
 const SUPABASE_URL="https://pbbaludnrqpqducyttrb.supabase.co";
-const SUPABASE_KEY="sb_publishable_vgB4LRAKsA6Hlit3ct---g_5K2Xjb4A";
+
+const SUPABASE_KEY="sb_publishable_vgB4LRAKsA6Hlit3ct---g_5KXjb4A";
 
 const supabaseClient=window.supabase.createClient(
- SUPABASE_URL,SUPABASE_KEY
+ SUPABASE_URL,
+ SUPABASE_KEY
 );
 
 const statusBox=document.getElementById("status");
 const fileInput=document.getElementById("luaFile");
 const fileName=document.getElementById("fileName");
 const uploadBtn=document.getElementById("uploadBtn");
+const result=document.getElementById("result");
+const urlInput=document.getElementById("url");
 
 fileInput.addEventListener("change",()=>{
  const file=fileInput.files[0];
- fileName.textContent=file?file.name:"SELECCIONAR ARCHIVO .LUA";
- uploadBtn.textContent=file?"GENERAR ENLACE":"SUBIR ARCHIVO";
- document.getElementById("result").style.display="none";
+
+ fileName.textContent=file
+  ?file.name
+  :"SELECCIONAR ARCHIVO .LUA";
+
+ uploadBtn.textContent="GENERAR LOADSTRING";
+
+ result.style.display="none";
+ urlInput.value="";
+ statusBox.textContent=file
+  ?"ARCHIVO SELECCIONADO"
+  :"SISTEMA DE VERIFICACIÓN 033";
 });
 
 async function login(provider){
  statusBox.textContent="CONECTANDO...";
+
  const {error}=await supabaseClient.auth.signInWithOAuth({
   provider,
-  options:{redirectTo:window.location.origin+window.location.pathname}
+  options:{
+   redirectTo:window.location.origin+window.location.pathname
+  }
  });
- if(error)statusBox.textContent="ERROR: "+error.message;
+
+ if(error){
+  statusBox.textContent="ERROR: "+error.message;
+ }
 }
 
 async function showSession(){
  const {data}=await supabaseClient.auth.getSession();
  const loggedIn=!!data.session;
- document.getElementById("login").style.display=loggedIn?"none":"block";
- document.getElementById("generator").style.display=loggedIn?"block":"none";
- statusBox.textContent=loggedIn?"SESIÓN INICIADA":"SISTEMA DE VERIFICACIÓN 033";
+
+ document.getElementById("login").style.display=
+  loggedIn?"none":"block";
+
+ document.getElementById("generator").style.display=
+  loggedIn?"block":"none";
+
+ statusBox.textContent=loggedIn
+  ?"SESIÓN INICIADA"
+  :"SISTEMA DE VERIFICACIÓN 033";
 }
 
-supabaseClient.auth.onAuthStateChange(()=>showSession());
+supabaseClient.auth.onAuthStateChange(()=>{
+ showSession();
+});
 
 async function uploadLua(){
+
  const file=fileInput.files[0];
- const btn=uploadBtn;
- const result=document.getElementById("result");
 
- if(!file){statusBox.textContent="SELECCIONA UN ARCHIVO LUA";return}
+ if(!file){
+  statusBox.textContent="SELECCIONA UN ARCHIVO LUA";
+  return;
+ }
+
  if(!file.name.toLowerCase().endsWith(".lua")){
-  statusBox.textContent="SOLO SE PERMITEN ARCHIVOS .LUA";return;
- }
- if(file.size>1024*1024){
-  statusBox.textContent="EL ARCHIVO SUPERA 1 MB";return;
+  statusBox.textContent="SOLO SE PERMITEN ARCHIVOS .LUA";
+  return;
  }
 
- btn.disabled=true;
+ if(file.size>1024*1024){
+  statusBox.textContent="EL ARCHIVO SUPERA 1 MB";
+  return;
+ }
+
+ uploadBtn.disabled=true;
  statusBox.textContent="SUBIENDO ARCHIVO...";
  result.style.display="none";
 
  try{
-  const {data:sessionData}=await supabaseClient.auth.getSession();
-  if(!sessionData.session)throw new Error("INICIA SESIÓN PRIMERO");
 
-  const path=sessionData.session.user.id+"/"+crypto.randomUUID()+".lua";
+  const {data:sessionData,error:sessionError}=
+   await supabaseClient.auth.getSession();
+
+  if(sessionError)throw sessionError;
+
+  if(!sessionData.session){
+   throw new Error("INICIA SESIÓN PRIMERO");
+  }
+
+  const user=sessionData.session.user;
+  const path=user.id+"/"+crypto.randomUUID()+".lua";
 
   const {data,error}=await supabaseClient.storage
    .from("lua-files")
-   .upload(path,file,{contentType:"text/plain",upsert:false});
+   .upload(path,file,{
+    contentType:"text/plain",
+    upsert:false
+   });
 
   if(error)throw error;
 
@@ -146,20 +263,41 @@ async function uploadLua(){
    .from("lua-files")
    .getPublicUrl(data.path);
 
-  document.getElementById("url").value=urlData.publicUrl;
+  urlInput.value=urlData.publicUrl;
+
   result.style.display="block";
+
   statusBox.textContent="ARCHIVO SUBIDO CORRECTAMENTE";
+
  }catch(error){
+
   statusBox.textContent="ERROR: "+error.message;
+
  }finally{
-  btn.disabled=false;
+
+  uploadBtn.disabled=false;
+  uploadBtn.textContent="GENERAR LOADSTRING";
+
  }
 }
 
 async function copyUrl(){
- const url=document.getElementById("url").value;
- await navigator.clipboard.writeText(url);
- statusBox.textContent="ENLACE COPIADO";
+
+ const url=urlInput.value;
+
+ if(!url){
+  statusBox.textContent="NO HAY ENLACE PARA COPIAR";
+  return;
+ }
+
+ try{
+  await navigator.clipboard.writeText(url);
+  statusBox.textContent="ENLACE COPIADO";
+ }catch(error){
+  urlInput.select();
+  document.execCommand("copy");
+  statusBox.textContent="ENLACE COPIADO";
+ }
 }
 
 async function logout(){
@@ -169,5 +307,6 @@ async function logout(){
 
 showSession();
 </script>
+
 </body>
 </html>
