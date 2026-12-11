@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -9,151 +8,179 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-
-body{
- background:#000;
- color:white;
- min-height:100vh;
- display:flex;
- align-items:center;
- justify-content:center;
- font-family:Arial,sans-serif;
- text-align:center;
- padding:20px
+body{background:#000;color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+button{cursor:pointer;border:0;font-weight:bold}
+#login{
+ min-height:100vh;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;padding:20px;text-align:center
 }
+#login h3{font-size:15px;letter-spacing:4px;margin-bottom:12px}
+#login h1{font-size:34px;margin-bottom:30px}
+#login p{color:#aaa;font-size:13px;margin:15px}
+.login-btn{width:100%;max-width:350px;padding:15px;border-radius:9px;margin:8px}
+.google{background:#fff;color:#000}
+.discord{background:#5865F2;color:#fff}
 
-.container{width:100%;max-width:400px}
-
-h3{font-size:15px;letter-spacing:4px;margin-bottom:12px}
-h1{font-size:34px;font-weight:900;margin-bottom:30px}
-h2{font-size:21px;margin-bottom:15px}
-
-p{color:#aaa;font-size:13px;margin:15px 0}
-
-button,.file{
- width:100%;
- padding:15px;
- border:0;
- border-radius:10px;
- margin:8px 0;
- font-weight:bold;
- font-size:14px;
- cursor:pointer
+#app{display:none;min-height:100vh}
+.topbar{
+ height:65px;border-bottom:1px solid #222;
+ display:flex;align-items:center;padding:0 18px;gap:18px;
+ position:sticky;top:0;background:#000;z-index:5
 }
-
-button:disabled{opacity:.5;cursor:not-allowed}
-
-.google{background:white;color:black}
-.discord{background:#5865F2;color:white}
-.white{background:white;color:black}
-
+.menu-button{background:none;color:#fff;font-size:27px;width:35px}
+.brand{font-size:18px;font-weight:900;letter-spacing:2px}
+.sidebar{
+ position:fixed;top:65px;left:0;bottom:0;width:260px;
+ background:#050505;border-right:1px solid #222;
+ padding:20px 15px;z-index:10;
+ transform:translateX(-100%);transition:transform .2s;
+ overflow-y:auto
+}
+.sidebar.open{transform:translateX(0)}
+.nav-item{
+ width:100%;display:block;text-align:left;
+ padding:14px 13px;margin:5px 0;border-radius:7px;
+ background:transparent;color:#fff;font-size:14px
+}
+.nav-item.active{background:#fff;color:#000}
+.separator{height:1px;background:#fff;margin:22px 5px}
+.account-title{
+ font-size:12px;font-weight:bold;letter-spacing:2px;
+ color:#888;padding:5px 13px 10px
+}
+.content{padding:25px 20px;max-width:900px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+.page h2{font-size:22px;margin-bottom:20px}
+.page p{color:#999;font-size:13px;margin:12px 0}
 .file{
- display:flex;
- align-items:center;
- justify-content:center;
- min-height:52px;
- border:1px dashed #777;
- background:#111;
- color:white;
- overflow:hidden;
- overflow-wrap:anywhere;
- padding:15px
+ display:flex;align-items:center;justify-content:center;
+ min-height:55px;border:1px dashed #777;background:#111;
+ color:#fff;border-radius:9px;padding:15px;
+ overflow-wrap:anywhere;margin:15px 0
 }
-
 input[type=file]{display:none}
-
-#generator{display:none}
-
-#status{
- color:#aaa;
- font-size:12px;
- margin-top:18px;
- overflow-wrap:anywhere
+.action{
+ width:100%;padding:14px;border-radius:8px;
+ background:#fff;color:#000;margin:8px 0
 }
-
-#result{
- display:none;
- margin-top:20px
-}
-
 #url{
- width:100%;
- padding:12px;
- background:#151515;
- color:white;
- border:1px solid #444;
- border-radius:8px;
- margin:10px 0
+ width:100%;padding:12px;background:#151515;color:#fff;
+ border:1px solid #444;border-radius:8px;margin:10px 0
 }
-
+#result{display:none;margin-top:15px}
 .small{font-size:11px;color:#777}
+#status{font-size:12px;color:#999;margin-top:20px;overflow-wrap:anywhere}
+.script-card{
+ border:1px solid #333;border-radius:8px;padding:15px;
+ margin:10px 0;overflow-wrap:anywhere
+}
+.overlay{
+ display:none;position:fixed;inset:65px 0 0;
+ background:#0009;z-index:8
+}
+.overlay.show{display:block}
+@media(min-width:800px){
+ .sidebar{transform:translateX(0)}
+ .content{margin-left:260px}
+ .menu-button{display:none}
+ .overlay{display:none!important}
+}
 </style>
 </head>
 
 <body>
 
-<main class="container">
-
-<h3>BIENVENIDO A</h3>
-<h1>033 PROTECTOR</h1>
-
 <section id="login">
-<p>VERIFICA TU CUENTA PARA CONTINUAR</p>
-
-<button class="google" onclick="login('google')">
-CONTINUAR CON GOOGLE
-</button>
-
-<button class="discord" onclick="login('discord')">
-CONTINUAR CON DISCORD
-</button>
+ <h3>BIENVENIDO A</h3>
+ <h1>033 PROTECTOR</h1>
+ <p>VERIFICA TU CUENTA PARA CONTINUAR</p>
+ <button class="login-btn google" onclick="login('google')">CONTINUAR CON GOOGLE</button>
+ <button class="login-btn discord" onclick="login('discord')">CONTINUAR CON DISCORD</button>
+ <div id="loginStatus" style="color:#aaa;font-size:12px;margin-top:15px"></div>
 </section>
 
-<section id="generator">
+<section id="app">
 
-<h2>033 PROTECTOR GENERATOR</h2>
-<p>SELECCIONA TU ARCHIVO LUA</p>
+ <header class="topbar">
+  <button class="menu-button" onclick="toggleMenu()">☰</button>
+  <div class="brand">033 PROTECTOR</div>
+ </header>
 
-<label class="file" for="luaFile">
-<span id="fileName">SELECCIONAR ARCHIVO .LUA</span>
-</label>
+ <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
 
-<input id="luaFile" type="file" accept=".lua,text/plain">
+ <aside class="sidebar" id="sidebar">
 
-<button class="white" id="uploadBtn" onclick="uploadLua()">
-GENERAR LOADSTRING
-</button>
+  <button class="nav-item active" data-page="dashboard" onclick="openPage('dashboard',this)">Dashboard</button>
 
-<div id="result">
-<p>ENLACE GENERADO CORRECTAMENTE</p>
-<input id="url" readonly>
-<button class="white" onclick="copyUrl()">
-COPIAR ENLACE
-</button>
-</div>
+  <button class="nav-item" data-page="paneles" onclick="openPage('paneles',this)">Paneles</button>
 
-<button class="white" onclick="logout()">
-CERRAR SESIÓN
-</button>
+  <button class="nav-item" data-page="scripts" onclick="openPage('scripts',this)">Mis Scripts</button>
 
-<p class="small">
-Los enlaces son públicos. No subas información privada.
-</p>
+  <button class="nav-item" data-page="ejecucion" onclick="openPage('ejecucion',this)">Ejecución de Scripts</button>
 
+  <div class="separator"></div>
+
+  <div class="account-title">ACCOUNT</div>
+
+  <button class="nav-item" data-page="settings" onclick="openPage('settings',this)">Settings</button>
+
+ </aside>
+
+ <main class="content">
+
+  <section class="page active" id="dashboard">
+   <h2>Dashboard</h2>
+  </section>
+
+  <section class="page" id="paneles">
+   <h2>Paneles</h2>
+  </section>
+
+  <section class="page" id="scripts">
+   <h2>Mis Scripts</h2>
+   <p>SELECCIONA TU ARCHIVO LUA</p>
+
+   <label class="file" for="luaFile">
+    <span id="fileName">SELECCIONAR ARCHIVO .LUA</span>
+   </label>
+
+   <input id="luaFile" type="file" accept=".lua,text/plain">
+
+   <button class="action" id="uploadBtn" onclick="uploadLua()">GENERAR LOADSTRING</button>
+
+   <div id="result">
+    <p>ENLACE GENERADO CORRECTAMENTE</p>
+    <input id="url" readonly>
+    <button class="action" onclick="copyUrl()">COPIAR ENLACE</button>
+   </div>
+
+   <p class="small">Los enlaces son públicos. No subas información privada.</p>
+  </section>
+
+  <section class="page" id="ejecucion">
+   <h2>Ejecución de Scripts</h2>
+   <p>Esta sección muestra el estado de tus scripts.</p>
+   <div class="script-card">Sistema de ejecución: NO DISPONIBLE</div>
+  </section>
+
+  <section class="page" id="settings">
+   <h2>Settings</h2>
+   <p>Configuración de tu cuenta.</p>
+   <button class="action" onclick="logout()">CERRAR SESIÓN</button>
+  </section>
+
+  <div id="status"></div>
+
+ </main>
 </section>
-
-<div id="status">SISTEMA DE VERIFICACIÓN 033</div>
-
-</main>
 
 <script>
 const SUPABASE_URL="https://pbbaludnrqpqducyttrb.supabase.co";
-
 const SUPABASE_KEY="sb_publishable_vgB4LRAKsA6Hlit3ct---g_5KXjb4A";
 
 const supabaseClient=window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
+ SUPABASE_URL,SUPABASE_KEY
 );
 
 const statusBox=document.getElementById("status");
@@ -163,24 +190,25 @@ const uploadBtn=document.getElementById("uploadBtn");
 const result=document.getElementById("result");
 const urlInput=document.getElementById("url");
 
-fileInput.addEventListener("change",()=>{
- const file=fileInput.files[0];
+function toggleMenu(){
+ document.getElementById("sidebar").classList.toggle("open");
+ document.getElementById("overlay").classList.toggle("show");
+}
 
- fileName.textContent=file
-  ?file.name
-  :"SELECCIONAR ARCHIVO .LUA";
+function openPage(page,button){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(page).classList.add("active");
 
- uploadBtn.textContent="GENERAR LOADSTRING";
+ document.querySelectorAll(".nav-item").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
 
- result.style.display="none";
- urlInput.value="";
- statusBox.textContent=file
-  ?"ARCHIVO SELECCIONADO"
-  :"SISTEMA DE VERIFICACIÓN 033";
-});
+ document.getElementById("sidebar").classList.remove("open");
+ document.getElementById("overlay").classList.remove("show");
+}
 
 async function login(provider){
- statusBox.textContent="CONECTANDO...";
+ const box=document.getElementById("loginStatus");
+ box.textContent="CONECTANDO...";
 
  const {error}=await supabaseClient.auth.signInWithOAuth({
   provider,
@@ -189,32 +217,41 @@ async function login(provider){
   }
  });
 
- if(error){
-  statusBox.textContent="ERROR: "+error.message;
- }
+ if(error)box.textContent="ERROR: "+error.message;
 }
 
 async function showSession(){
- const {data}=await supabaseClient.auth.getSession();
+ const {data,error}=await supabaseClient.auth.getSession();
+
+ if(error){
+  document.getElementById("loginStatus").textContent=error.message;
+  return;
+ }
+
  const loggedIn=!!data.session;
 
- document.getElementById("login").style.display=
-  loggedIn?"none":"block";
+ document.getElementById("login").style.display=loggedIn?"none":"flex";
+ document.getElementById("app").style.display=loggedIn?"block":"none";
 
- document.getElementById("generator").style.display=
-  loggedIn?"block":"none";
-
- statusBox.textContent=loggedIn
-  ?"SESIÓN INICIADA"
-  :"SISTEMA DE VERIFICACIÓN 033";
+ if(loggedIn){
+  statusBox.textContent="SESIÓN INICIADA";
+ }
 }
 
 supabaseClient.auth.onAuthStateChange(()=>{
  showSession();
 });
 
-async function uploadLua(){
+fileInput.addEventListener("change",()=>{
+ const file=fileInput.files[0];
 
+ fileName.textContent=file?file.name:"SELECCIONAR ARCHIVO .LUA";
+ uploadBtn.textContent="GENERAR LOADSTRING";
+ result.style.display="none";
+ urlInput.value="";
+});
+
+async function uploadLua(){
  const file=fileInput.files[0];
 
  if(!file){
@@ -237,15 +274,10 @@ async function uploadLua(){
  result.style.display="none";
 
  try{
-
-  const {data:sessionData,error:sessionError}=
-   await supabaseClient.auth.getSession();
+  const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
 
   if(sessionError)throw sessionError;
-
-  if(!sessionData.session){
-   throw new Error("INICIA SESIÓN PRIMERO");
-  }
+  if(!sessionData.session)throw new Error("INICIA SESIÓN PRIMERO");
 
   const user=sessionData.session.user;
   const path=user.id+"/"+crypto.randomUUID()+".lua";
@@ -264,25 +296,17 @@ async function uploadLua(){
    .getPublicUrl(data.path);
 
   urlInput.value=urlData.publicUrl;
-
   result.style.display="block";
-
   statusBox.textContent="ARCHIVO SUBIDO CORRECTAMENTE";
 
  }catch(error){
-
   statusBox.textContent="ERROR: "+error.message;
-
  }finally{
-
   uploadBtn.disabled=false;
-  uploadBtn.textContent="GENERAR LOADSTRING";
-
  }
 }
 
 async function copyUrl(){
-
  const url=urlInput.value;
 
  if(!url){
